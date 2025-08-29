@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { env } from "@/data/env/server";
+import env from "@/data/env/server";
 
 export default function Home() {
   return (

@@ -1,7 +1,7 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
-export const env = createEnv({
+const env = createEnv({
   client: {
     NEXT_PUBLIC_API_ENDPOINT: z.string().min(1),
     NEXT_PUBLIC_URL: z.string().min(1),
@@ -12,3 +12,5 @@ export const env = createEnv({
   },
   emptyStringAsUndefined: true,
 });
+
+export default env;

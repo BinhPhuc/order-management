@@ -8,6 +8,8 @@ export async function POST(request: NextRequest) {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("accessToken")?.value;
   const refreshToken = cookieStore.get("refreshToken")?.value;
+  cookieStore.delete("accessToken");
+  cookieStore.delete("refreshToken");
 
   if (!accessToken || !refreshToken) {
     return NextResponse.json({

@@ -162,9 +162,19 @@ const request = async <Response>(
       const { accessToken, refreshToken } = (payload as LoginResType).data;
       localStorage.setItem("accessToken", accessToken);
       localStorage.setItem("refreshToken", refreshToken);
+      
+      // Import needs to be here to avoid SSR issues
+      import('@/lib/auth-store').then(({ useAuthStore }) => {
+        useAuthStore.getState().setAuthenticated(true);
+      });
     } else if ("api/auth/logout" === normalizeUrl) {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
+      
+      // Import needs to be here to avoid SSR issues
+      import('@/lib/auth-store').then(({ useAuthStore }) => {
+        useAuthStore.getState().setAuthenticated(false);
+      });
     }
   }
   return data;

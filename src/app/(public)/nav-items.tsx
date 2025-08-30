@@ -1,8 +1,9 @@
 "use client";
 
-import { getAccessTokenFromLocalStorage } from "@/lib/utils";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useAuthStore } from "@/lib/auth-store";
+import { useEffect } from "react";
 
 const menuItems = [
   {
@@ -26,16 +27,17 @@ const menuItems = [
 ];
 
 export default function NavItems({ className }: { className?: string }) {
-  const [isAuth, setIsAuth] = useState(false);
-
+  const { isAuthenticated, checkAuthStatus } = useAuthStore();
+  const pathname = usePathname();
+  
   useEffect(() => {
-    setIsAuth(Boolean(getAccessTokenFromLocalStorage()));
-  }, []);
+    checkAuthStatus();
+  }, [checkAuthStatus, pathname]);
 
   return menuItems.map((item) => {
     if (
-      (item.authRequired === true && !isAuth) ||
-      (item.authRequired === false && isAuth)
+      (item.authRequired === true && !isAuthenticated) ||
+      (item.authRequired === false && isAuthenticated)
     ) {
       return null;
     }

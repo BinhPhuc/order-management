@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
-import { LoginBody, LoginBodyType, LoginResType } from "@/schema/auth.schema";
+import { LoginBody, LoginBodyType } from "@/schema/auth.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   EnvelopeClosedIcon,

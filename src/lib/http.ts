@@ -150,6 +150,15 @@ const request = async <Response>(
   if (isClient) {
     const normalizeUrl = normalizePath(url);
     if (normalizeUrl === "api/auth/login") {
+      if (payload.status === 500) {
+        throw new EntityError({
+          status: ENTITY_ERROR_STATUS,
+          payload: {
+            message: "Please check your email and password",
+            errors: [],
+          },
+        });
+      }
       const { accessToken, refreshToken } = (payload as LoginResType).data;
       localStorage.setItem("accessToken", accessToken);
       localStorage.setItem("refreshToken", refreshToken);

@@ -1,0 +1,4 @@
+/* Prevent scrolling on auth pages */
+body:has(.auth-page) {
+  overflow: hidden;
+}

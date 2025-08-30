@@ -3,9 +3,11 @@ import z from "zod";
 
 export const LoginBody = z
   .object({
-    email: z.string().min(1, { message: "required" }).email({
-      message: "invalidEmail",
-    }),
+    email: z
+      .email({
+        message: "invalidEmail",
+      })
+      .min(1, { message: "required" }),
     password: z.string().min(6, "minmaxPassword").max(100, "minmaxPassword"),
   })
   .strict();

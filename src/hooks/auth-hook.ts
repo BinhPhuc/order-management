@@ -14,3 +14,14 @@ export const useLogin = () => {
   });
   return { data, isPending, login: mutateAsync };
 };
+
+export const useLogout = () => {
+  const { data, isPending, mutateAsync } = useMutation({
+    mutationKey: ["logout"],
+    mutationFn: async () => {
+      const response = await authApiRequest.logout();
+      return response;
+    },
+  });
+  return { data, isPending, logout: mutateAsync };
+};

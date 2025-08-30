@@ -10,6 +10,9 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useLogout } from "@/hooks/auth-hook";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 const account = {
   name: "Nguyễn Văn A",
@@ -17,6 +20,19 @@ const account = {
 };
 
 export default function DropdownAvatar() {
+  const { logout } = useLogout();
+  const router = useRouter();
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast.success("Logout successful");
+      router.push("/");
+    } catch (error) {
+      console.error("Logout failed:", error);
+      toast.error("Something went wrong");
+    }
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -43,7 +59,7 @@ export default function DropdownAvatar() {
         </DropdownMenuItem>
         <DropdownMenuItem>Hỗ trợ</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>Đăng xuất</DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout}>Đăng xuất</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

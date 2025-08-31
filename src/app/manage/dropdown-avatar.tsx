@@ -13,12 +13,12 @@ import Link from "next/link";
 import { useLogout } from "@/hooks/auth-hook";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
-import { useProfile } from "@/hooks/user-hook";
+import { useFetchProfile } from "@/hooks/user-hook";
 
 export default function DropdownAvatar() {
   const { logout } = useLogout();
   const router = useRouter();
-  const { data: profile } = useProfile();
+  const { data: profile } = useFetchProfile();
 
   const handleLogout = async () => {
     try {

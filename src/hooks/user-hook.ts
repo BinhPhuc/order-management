@@ -1,7 +1,8 @@
 import { userApiRequest } from "@/api-request/user";
-import { useQuery } from "@tanstack/react-query";
+import { UpdateMeBodyType } from "@/schema/account.schema";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-export const useProfile = () => {
+export const useFetchProfile = () => {
   const { data, isFetching: loading } = useQuery({
     queryKey: ["profile"],
     queryFn: async () => {
@@ -10,4 +11,20 @@ export const useProfile = () => {
     },
   });
   return { data, loading };
+};
+
+export const useSetProfile = () => {
+  const queryClient = useQueryClient();
+  const { mutateAsync } = useMutation({
+    mutationFn: async (data: UpdateMeBodyType) => {
+      const response = await userApiRequest.updateProfile(data);
+      return response.payload;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["profile"],
+      });
+    },
+  });
+  return { updateProfile: mutateAsync };
 };

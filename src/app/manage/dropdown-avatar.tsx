@@ -13,15 +13,13 @@ import Link from "next/link";
 import { useLogout } from "@/hooks/auth-hook";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
-
-const account = {
-  name: "Nguyễn Văn A",
-  avatar: "https://i.pravatar.cc/150",
-};
+import { useProfile } from "@/hooks/user-hook";
 
 export default function DropdownAvatar() {
   const { logout } = useLogout();
   const router = useRouter();
+  const { data: profile } = useProfile();
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -42,15 +40,15 @@ export default function DropdownAvatar() {
           className="overflow-hidden rounded-full"
         >
           <Avatar>
-            <AvatarImage src={account.avatar ?? undefined} alt={account.name} />
+            <AvatarImage src={profile?.avatar ?? undefined} alt={profile?.name} />
             <AvatarFallback>
-              {account.name.slice(0, 2).toUpperCase()}
+              {profile?.name.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>{account.name}</DropdownMenuLabel>
+        <DropdownMenuLabel>{profile?.name}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href={"/manage/setting"} className="cursor-pointer">

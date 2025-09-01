@@ -11,8 +11,12 @@ import {
 } from "@/schema/account.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import { useChangePassword } from "@/hooks/user-hook";
+import { toast } from "react-toastify";
+import { handleErrorApi } from "@/lib/utils";
 
 export default function ChangePasswordForm() {
+  const { changePassword } = useChangePassword();
   const form = useForm<ChangePasswordBodyType>({
     resolver: zodResolver(ChangePasswordBody),
     defaultValues: {
@@ -22,11 +26,29 @@ export default function ChangePasswordForm() {
     },
   });
 
+  const onSubmit = async (data: ChangePasswordBodyType) => {
+    try {
+      await changePassword(data);
+      toast.success("Đổi mật khẩu thành công");
+    } catch (error) {
+      handleErrorApi({
+        error,
+        setError: form.setError,
+      });
+    }
+  };
+
+  const reset = () => {
+    form.reset();
+  };
+
   return (
     <Form {...form}>
       <form
         noValidate
         className="grid auto-rows-max items-start gap-4 md:gap-8"
+        onSubmit={form.handleSubmit(onSubmit)}
+        onReset={reset}
       >
         <Card className="overflow-hidden" x-chunk="dashboard-07-chunk-4">
           <CardHeader>
@@ -92,10 +114,12 @@ export default function ChangePasswordForm() {
                 )}
               />
               <div className=" items-center gap-2 md:ml-auto flex">
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" type="reset">
                   Hủy
                 </Button>
-                <Button size="sm">Lưu thông tin</Button>
+                <Button size="sm" type="submit">
+                  Lưu thông tin
+                </Button>
               </div>
             </div>
           </CardContent>

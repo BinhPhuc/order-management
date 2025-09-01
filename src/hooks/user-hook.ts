@@ -1,5 +1,8 @@
 import { userApiRequest } from "@/api-request/user";
-import { UpdateMeBodyType } from "@/schema/account.schema";
+import {
+  ChangePasswordBodyType,
+  UpdateMeBodyType,
+} from "@/schema/account.schema";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useFetchProfile = () => {
@@ -27,4 +30,14 @@ export const useSetProfile = () => {
     },
   });
   return { updateProfile: mutateAsync };
+};
+
+export const useChangePassword = () => {
+  const { mutateAsync } = useMutation({
+    mutationFn: async (data: ChangePasswordBodyType) => {
+      const response = await userApiRequest.changePassword(data);
+      return response.payload;
+    },
+  });
+  return { changePassword: mutateAsync };
 };

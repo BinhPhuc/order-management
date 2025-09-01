@@ -1,5 +1,7 @@
 import { EntityError } from "@/lib/http";
 import { clsx, type ClassValue } from "clsx";
+import { UseFormSetError } from "react-hook-form";
+import { toast } from "react-toastify";
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
@@ -27,12 +29,7 @@ export const handleErrorApi = ({
       });
     });
   } else {
-    toast({
-      title: "Lỗi",
-      description: error?.payload?.message ?? "Lỗi không xác định",
-      variant: "destructive",
-      duration: duration ?? 5000,
-    });
+    toast.error("Something went wrong");
   }
 };
 

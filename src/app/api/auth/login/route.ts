@@ -33,7 +33,6 @@ export async function POST(request: NextRequest) {
 
   try {
     const { payload } = await authApiRequest.sLogin(loginBody);
-    console.log(payload);
     if (!payload) {
       throw new Error("Please check your login credentials");
     }

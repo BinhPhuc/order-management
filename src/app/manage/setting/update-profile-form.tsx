@@ -23,7 +23,6 @@ export default function UpdateProfileForm() {
   const { data: profileData } = useFetchProfile();
   const { updateProfile } = useSetProfile();
   const { uploadAvatar } = useUploadAvatar();
-  console.log(profileData);
   const form = useForm<UpdateMeBodyType>({
     resolver: zodResolver(UpdateMeBody),
     defaultValues: {

@@ -44,8 +44,7 @@ export default function LoginForm() {
   ) => {
     if (isPending) return;
     try {
-      const response = await login(data);
-      console.log(response);
+      await login(data);
       toast.success("Login successful!");
       router.push("/");
     } catch (error) {

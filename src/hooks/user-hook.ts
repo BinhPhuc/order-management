@@ -1,12 +1,14 @@
 import { userApiRequest } from "@/api-request/user";
 import {
   ChangePasswordBodyType,
+  CreateEmployeeAccountBodyType,
+  UpdateEmployeeAccountBodyType,
   UpdateMeBodyType,
 } from "@/schema/account.schema";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useFetchProfile = () => {
-  const { data, isFetching: loading } = useQuery({
+  const { data, isPending: loading } = useQuery({
     queryKey: ["profile"],
     queryFn: async () => {
       const response = await userApiRequest.getProfile();
@@ -41,3 +43,75 @@ export const useChangePassword = () => {
   });
   return { changePassword: mutateAsync };
 };
+
+export const useFetchAccountList = () => {
+  const { data, isPending: loading } = useQuery({
+    queryKey: ["accountList"],
+    queryFn: async () => {
+      const response = await userApiRequest.listAccounts();
+      return response.payload.data;
+    },
+  });
+  return { data, loading };
+};
+
+export const useAddEmployee = () => {
+  const queryClient = useQueryClient();
+  const {
+    data,
+    isPending: loading,
+    mutateAsync,
+  } = useMutation({
+    mutationFn: async (data: CreateEmployeeAccountBodyType) => {
+      const response = await userApiRequest.addEmployee(data);
+      return response.payload;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["accountList"],
+      });
+    },
+  });
+  return { data, loading, setEmployee: mutateAsync };
+};
+
+export const useUpdateEmployee = () => {
+  const queryClient = useQueryClient();
+  const {
+    data,
+    isPending: loading,
+    mutateAsync,
+  } = useMutation({
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: number;
+      data: UpdateEmployeeAccountBodyType;
+    }) => {
+      const response = await userApiRequest.updateEmployee(id, data);
+      return response.payload;
+    },
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({
+        queryKey: ["account", id],
+      });
+    },
+  });
+  return { data, loading, updateEmployee: mutateAsync };
+};
+
+export const useFetchAccount = (id: number) => {
+  const { data, isPending: loading } = useQuery({
+    queryKey: ["account", id],
+    queryFn: async () => {
+      const response = await userApiRequest.getEmployee(id);
+      return response.payload.data;
+    },
+  });
+  return { data, loading };
+};
+
+export const useDeleteEmployee = (id: number) => {
+  
+}

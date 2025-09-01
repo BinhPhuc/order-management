@@ -6,11 +6,18 @@ const PUBLIC_PATHS = ["/login"];
 
 export function middleware(request: NextRequest) {
   const pathName = request.nextUrl.pathname;
-  const isAuth = Boolean(request.cookies.get("accessToken")?.value);
+  const accessToken = request.cookies.get("accessToken")?.value;
+  const refreshToken = request.cookies.get("refreshToken")?.value;
+  const isAuth = Boolean(accessToken);
 
-  if (PRIVATE_PATHS.some((path) => pathName.startsWith(path)) && !isAuth) {
+  if (PRIVATE_PATHS.some((path) => pathName.startsWith(path)) && !refreshToken) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
+
+  if (PRIVATE_PATHS.some((path) => pathName.startsWith(path)) && !isAuth) {
+    return NextResponse.redirect(new URL("/logout", request.url));
+  }
+
   if (PUBLIC_PATHS.some((path) => pathName.startsWith(path)) && isAuth) {
     return NextResponse.redirect(new URL("/", request.url));
   }

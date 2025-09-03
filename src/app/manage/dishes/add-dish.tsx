@@ -12,8 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusCircle, Upload } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { SubmitHandler, useForm } from "react-hook-form";
 import {
   Form,
   FormControl,
@@ -22,7 +22,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getVietnameseDishStatus } from "@/lib/utils";
+import { getVietnameseDishStatus, handleErrorApi } from "@/lib/utils";
 
 import { DishStatus, DishStatusValues } from "@/constants/type";
 import {
@@ -34,10 +34,15 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { CreateDishBody, CreateDishBodyType } from "@/schema/dish.schema";
+import { useAddDish } from "@/hooks/dish-hook";
+import { useUploadAvatar } from "@/hooks/media-hook";
+import { toast } from "react-toastify";
 
 export default function AddDish() {
   const [file, setFile] = useState<File | null>(null);
   const [open, setOpen] = useState(false);
+  const { uploadAvatar } = useUploadAvatar();
+  const { addDish } = useAddDish();
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const form = useForm<CreateDishBodyType>({
     resolver: zodResolver(CreateDishBody),
@@ -58,6 +63,42 @@ export default function AddDish() {
     return image;
   }, [file, image]);
 
+  useEffect(() => {
+    return () => {
+      if (previewAvatarFromFile && previewAvatarFromFile !== image) {
+        URL.revokeObjectURL(previewAvatarFromFile);
+      }
+    };
+  }, [previewAvatarFromFile, image]);
+
+  const reset = () => {
+    form.reset();
+    setFile(null);
+  };
+
+  const onSubmit: SubmitHandler<CreateDishBodyType> = async (
+    data: CreateDishBodyType
+  ) => {
+    try {
+      let body = data;
+      if (file) {
+        const formData = new FormData();
+        formData.append("file", file);
+        const imageUrl = await uploadAvatar(formData);
+        body = { ...body, image: imageUrl };
+      }
+      const response = await addDish(body);
+      toast.success(response.message);
+      reset();
+      setOpen(false);
+    } catch (error) {
+      handleErrorApi({
+        error,
+        setError: form.setError,
+      });
+    }
+  };
+
   return (
     <Dialog onOpenChange={setOpen} open={open}>
       <DialogTrigger asChild>
@@ -77,6 +118,7 @@ export default function AddDish() {
             noValidate
             className="grid auto-rows-max items-start gap-4 md:gap-8"
             id="add-dish-form"
+            onSubmit={form.handleSubmit(onSubmit)}
           >
             <div className="grid gap-4 py-4">
               <FormField

@@ -92,26 +92,25 @@ export const useUpdateEmployee = () => {
       const response = await userApiRequest.updateEmployee(id, data);
       return response.payload;
     },
-    onSuccess: (_, { id }) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["account", id],
+        queryKey: ["accountList"],
       });
     },
   });
   return { data, loading, updateEmployee: mutateAsync };
 };
 
-export const useFetchAccount = (id: number) => {
+export const useFetchAccountById = (id: number | undefined) => {
   const { data, isPending: loading } = useQuery({
     queryKey: ["account", id],
     queryFn: async () => {
       const response = await userApiRequest.getEmployee(id);
       return response.payload.data;
     },
+    enabled: id !== undefined,
   });
   return { data, loading };
 };
 
-export const useDeleteEmployee = (id: number) => {
-  
-}
+export const useDeleteEmployee = (id: number) => {};

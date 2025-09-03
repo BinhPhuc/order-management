@@ -40,7 +40,10 @@ export default function DropdownAvatar() {
           className="overflow-hidden rounded-full"
         >
           <Avatar>
-            <AvatarImage src={profile?.avatar ?? undefined} alt={profile?.name} />
+            <AvatarImage
+              src={profile?.avatar ?? undefined}
+              alt={profile?.name}
+            />
             <AvatarFallback>
               {profile?.name.slice(0, 2).toUpperCase()}
             </AvatarFallback>

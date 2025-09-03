@@ -1,7 +1,8 @@
 import { authApiRequest } from "@/api-request/auth";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useLogin = () => {
+  const queryClient = useQueryClient();
   const { data, isPending, mutateAsync } = useMutation({
     mutationKey: ["login"],
     mutationFn: async (data: { email: string; password: string }) => {
@@ -10,6 +11,12 @@ export const useLogin = () => {
         throw new Error("Please check your email and password");
       }
       return response;
+    },
+    onSuccess: () => {
+      queryClient.refetchQueries({
+        queryKey: ["profile"],
+        exact: true,
+      });
     },
   });
   return { data, isPending, login: mutateAsync };

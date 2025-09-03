@@ -1,4 +1,5 @@
-import { DishStatus } from "@/constants/type";
+import { DishStatus, TableStatus } from "@/constants/type";
+import env from "@/data/env/client";
 import { EntityError } from "@/lib/http";
 import { clsx, type ClassValue } from "clsx";
 import { UseFormSetError } from "react-hook-form";
@@ -60,4 +61,29 @@ export const formatCurrency = (number: number) => {
     style: "currency",
     currency: "VND",
   }).format(number);
+};
+
+export const getVietnameseTableStatus = (
+  status: (typeof TableStatus)[keyof typeof TableStatus]
+) => {
+  switch (status) {
+    case TableStatus.Available:
+      return "Có sẵn";
+    case TableStatus.Reserved:
+      return "Đã đặt";
+    default:
+      return "Ẩn";
+  }
+};
+
+export const getTableLink = ({
+  token,
+  tableNumber,
+}: {
+  token: string;
+  tableNumber: number;
+}) => {
+  return (
+    env.NEXT_PUBLIC_URL + "/tables/" + tableNumber + "?token=" + token
+  );
 };

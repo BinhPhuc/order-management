@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusCircle, Upload } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -35,11 +35,11 @@ export default function AddEmployee() {
   const form = useForm<CreateEmployeeAccountBodyType>({
     resolver: zodResolver(CreateEmployeeAccountBody),
     defaultValues: {
-      name: "employee 1",
-      email: "employee1@gmail.com",
+      name: "",
+      email: "",
       avatar: undefined,
-      password: "123456",
-      confirmPassword: "123456",
+      password: "",
+      confirmPassword: "",
     },
   });
   const avatar = form.watch("avatar");
@@ -50,6 +50,14 @@ export default function AddEmployee() {
     }
     return avatar;
   }, [file, avatar]);
+
+  useEffect(() => {
+    return () => {
+      if (previewAvatarFromFile && previewAvatarFromFile !== avatar) {
+        URL.revokeObjectURL(previewAvatarFromFile);
+      }
+    };
+  }, [previewAvatarFromFile, avatar]);
 
   const reset = () => {
     form.reset();

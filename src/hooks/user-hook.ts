@@ -113,4 +113,18 @@ export const useFetchAccountById = (id: number | undefined) => {
   return { data, loading };
 };
 
-export const useDeleteEmployee = (id: number) => {};
+export const useDeleteEmployee = () => {
+  const queryClient = useQueryClient();
+  const { mutateAsync } = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await userApiRequest.deleteEmployee(id);
+      return response.payload;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["accountList"],
+      });
+    },
+  });
+  return { deleteEmployee: mutateAsync };
+};

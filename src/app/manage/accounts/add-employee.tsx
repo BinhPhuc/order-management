@@ -30,7 +30,7 @@ export default function AddEmployee() {
   const [file, setFile] = useState<File | null>(null);
   const [open, setOpen] = useState(false);
   const { uploadAvatar } = useUploadAvatar();
-  const { loading, addEmployee } = useAddEmployee();
+  const { addEmployee } = useAddEmployee();
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const form = useForm<CreateEmployeeAccountBodyType>({
     resolver: zodResolver(CreateEmployeeAccountBody),

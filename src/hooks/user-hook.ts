@@ -72,7 +72,7 @@ export const useAddEmployee = () => {
       });
     },
   });
-  return { data, loading, setEmployee: mutateAsync };
+  return { data, loading, addEmployee: mutateAsync };
 };
 
 export const useUpdateEmployee = () => {

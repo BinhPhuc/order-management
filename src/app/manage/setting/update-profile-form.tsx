@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { useUploadAvatar } from "@/hooks/media-hook";
 import { useFetchProfile, useSetProfile } from "@/hooks/user-hook";
 import { toast } from "react-toastify";
+import { handleErrorApi } from "@/lib/utils";
 
 export default function UpdateProfileForm() {
   const [file, setFile] = useState<File | null>(null);
@@ -53,8 +54,16 @@ export default function UpdateProfileForm() {
       const response = await updateProfile(body);
       toast.success(response.message);
     } catch (error) {
-      console.error(error);
+      handleErrorApi({
+        error,
+        setError: form.setError,
+      });
     }
+  };
+
+  const reset = () => {
+    form.reset();
+    setFile(null);
   };
 
   return (
@@ -63,10 +72,7 @@ export default function UpdateProfileForm() {
         noValidate
         className="grid auto-rows-max items-start gap-4 md:gap-8"
         onSubmit={form.handleSubmit(onSubmit)}
-        onReset={() => {
-          form.reset();
-          setFile(null);
-        }}
+        onReset={reset}
       >
         <Card x-chunk="dashboard-07-chunk-0">
           <CardHeader>
@@ -83,7 +89,8 @@ export default function UpdateProfileForm() {
                       <Avatar className="aspect-square w-[100px] h-[100px] rounded-md object-cover">
                         <AvatarImage src={previewAvatar} />
                         <AvatarFallback className="rounded-none">
-                          {name ? name.slice(0, 2).toUpperCase() : ""}
+                          {/* {name ? name.slice(0, 2).toUpperCase() : ""} */}
+                          {name || "Avatar"}
                         </AvatarFallback>
                       </Avatar>
                       <input

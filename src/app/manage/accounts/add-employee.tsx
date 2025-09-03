@@ -14,26 +14,32 @@ import { Label } from "@/components/ui/label";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusCircle, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { SubmitHandler, useForm } from "react-hook-form";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   CreateEmployeeAccountBody,
   CreateEmployeeAccountBodyType,
 } from "@/schema/account.schema";
+import { useUploadAvatar } from "@/hooks/media-hook";
+import { useAddEmployee } from "@/hooks/user-hook";
+import { toast } from "react-toastify";
+import { handleErrorApi } from "@/lib/utils";
 
 export default function AddEmployee() {
   const [file, setFile] = useState<File | null>(null);
   const [open, setOpen] = useState(false);
+  const { uploadAvatar } = useUploadAvatar();
+  const { loading, addEmployee } = useAddEmployee();
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const form = useForm<CreateEmployeeAccountBodyType>({
     resolver: zodResolver(CreateEmployeeAccountBody),
     defaultValues: {
-      name: "",
-      email: "",
+      name: "employee 1",
+      email: "employee1@gmail.com",
       avatar: undefined,
-      password: "",
-      confirmPassword: "",
+      password: "123456",
+      confirmPassword: "123456",
     },
   });
   const avatar = form.watch("avatar");
@@ -44,6 +50,34 @@ export default function AddEmployee() {
     }
     return avatar;
   }, [file, avatar]);
+
+  const reset = () => {
+    form.reset();
+    setFile(null);
+  };
+
+  const onSubmit: SubmitHandler<CreateEmployeeAccountBodyType> = async (
+    data: CreateEmployeeAccountBodyType
+  ) => {
+    try {
+      let body = data;
+      if (file) {
+        const formData = new FormData();
+        formData.append("file", file);
+        const avatarUrl = await uploadAvatar(formData);
+        body = { ...body, avatar: avatarUrl };
+      }
+      const response = await addEmployee(body);
+      toast.success(response.message);
+      reset();
+      setOpen(false);
+    } catch (error) {
+      handleErrorApi({
+        error,
+        setError: form.setError,
+      });
+    }
+  };
 
   return (
     <Dialog onOpenChange={setOpen} open={open}>
@@ -67,6 +101,7 @@ export default function AddEmployee() {
             noValidate
             className="grid auto-rows-max items-start gap-4 md:gap-8"
             id="add-employee-form"
+            onSubmit={form.handleSubmit(onSubmit)}
           >
             <div className="grid gap-4 py-4">
               <FormField

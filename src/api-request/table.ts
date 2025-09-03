@@ -12,7 +12,7 @@ export const tableApiRequest = {
 
   getTableList: () => http.get<TableListResType>("/tables"),
 
-  getTable: (id: number) => http.get<TableResType>(`/tables/${id}`),
+  getTableById: (id: number) => http.get<TableResType>(`/tables/${id}`),
 
   updateTable: (id: number, data: UpdateTableBodyType) =>
     http.put<TableResType>(`/tables/${id}`, data),

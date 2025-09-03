@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -18,7 +19,11 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
-import { getTableLink, getVietnameseTableStatus } from "@/lib/utils";
+import {
+  getTableLink,
+  getVietnameseTableStatus,
+  handleErrorApi,
+} from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -30,6 +35,12 @@ import { UpdateTableBody, UpdateTableBodyType } from "@/schema/table.schema";
 import { TableStatus, TableStatusValues } from "@/constants/type";
 import { Switch } from "@/components/ui/switch";
 import Link from "next/link";
+import { useGetTableById, useUpdateTable } from "@/hooks/table-hook";
+import { useEffect } from "react";
+import { ta } from "zod/v4/locales";
+import QRCodeTable from "@/components/qrcode-table";
+import { useUpdateDish } from "@/hooks/dish-hook";
+import { toast } from "react-toastify";
 
 export default function EditTable({
   id,
@@ -40,6 +51,8 @@ export default function EditTable({
   setId: (value: number | undefined) => void;
   onSubmitSuccess?: () => void;
 }) {
+  const { data: table } = useGetTableById(id);
+  const { updateTable } = useUpdateTable();
   const form = useForm<UpdateTableBodyType>({
     resolver: zodResolver(UpdateTableBody),
     defaultValues: {
@@ -48,7 +61,34 @@ export default function EditTable({
       changeToken: false,
     },
   });
-  const tableNumber = 0;
+
+  useEffect(() => {
+    if (table) {
+      form.reset({
+        capacity: table.capacity,
+        status: table.status,
+        changeToken: form.getValues("changeToken"),
+      });
+    }
+  }, [table, form]);
+
+  const reset = () => {
+    form.reset();
+    setId(undefined);
+  };
+
+  const onSubmit = async (data: UpdateTableBodyType) => {
+    try {
+      const response = await updateTable({ id: id as number, body: data });
+      toast.success(response.message);
+      reset();
+    } catch (error) {
+      handleErrorApi({
+        error,
+        setError: form.setError,
+      });
+    }
+  };
 
   return (
     <Dialog
@@ -61,19 +101,18 @@ export default function EditTable({
     >
       <DialogContent
         className="sm:max-w-[600px] max-h-screen overflow-auto"
-        onCloseAutoFocus={() => {
-          form.reset();
-          setId(undefined);
-        }}
+        onCloseAutoFocus={reset}
       >
         <DialogHeader>
           <DialogTitle>Cập nhật bàn ăn</DialogTitle>
+          <DialogDescription>Chỉnh sửa thông tin bàn ăn</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form
             noValidate
             className="grid auto-rows-max items-start gap-4 md:gap-8"
             id="edit-table-form"
+            onSubmit={form.handleSubmit(onSubmit)}
           >
             <div className="grid gap-4 py-4">
               <FormItem>
@@ -84,7 +123,7 @@ export default function EditTable({
                       id="number"
                       type="number"
                       className="w-full"
-                      value={tableNumber}
+                      value={table?.number ?? ""}
                       readOnly
                     />
                     <FormMessage />
@@ -168,26 +207,32 @@ export default function EditTable({
               <FormItem>
                 <div className="grid grid-cols-4 items-center justify-items-start gap-4">
                   <Label>QR Code</Label>
-                  <div className="col-span-3 w-full space-y-2"></div>
+                  <div className="col-span-3 w-full space-y-2">
+                    {table && (
+                      <QRCodeTable number={table.number} token={table.token} />
+                    )}
+                  </div>
                 </div>
               </FormItem>
               <FormItem>
                 <div className="grid grid-cols-4 items-center justify-items-start gap-4">
                   <Label>URL gọi món</Label>
                   <div className="col-span-3 w-full space-y-2">
-                    <Link
-                      href={getTableLink({
-                        token: "123123123",
-                        tableNumber: tableNumber,
-                      })}
-                      target="_blank"
-                      className="break-all"
-                    >
-                      {getTableLink({
-                        token: "123123123",
-                        tableNumber: tableNumber,
-                      })}
-                    </Link>
+                    {table && (
+                      <Link
+                        href={getTableLink({
+                          token: table.token,
+                          tableNumber: table.number,
+                        })}
+                        target="_blank"
+                        className="break-all"
+                      >
+                        {getTableLink({
+                          token: table.token,
+                          tableNumber: table.number,
+                        })}
+                      </Link>
+                    )}
                   </div>
                 </div>
               </FormItem>

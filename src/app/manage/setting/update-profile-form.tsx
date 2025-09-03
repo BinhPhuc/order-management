@@ -9,7 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UpdateMeBody, UpdateMeBodyType } from "@/schema/account.schema";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useUploadAvatar } from "@/hooks/media-hook";
 import { useFetchProfile, useSetProfile } from "@/hooks/user-hook";
 import { toast } from "react-toastify";
@@ -36,9 +36,14 @@ export default function UpdateProfileForm() {
       });
     }
   }, [profileData, form]);
-  const avatar = form.getValues("avatar");
-  const name = form.getValues("name");
-  const previewAvatar = file ? URL.createObjectURL(file) : avatar;
+  const avatar = form.watch("avatar");
+  const name = form.watch("name");
+  const previewAvatar = useMemo(() => {
+    if (file) {
+      return URL.createObjectURL(file);
+    }
+    return avatar;
+  }, [file, avatar]);
 
   const onSubmit: SubmitHandler<UpdateMeBodyType> = async (
     data: UpdateMeBodyType

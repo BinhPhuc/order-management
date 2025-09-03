@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusCircle } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { SubmitHandler, useForm } from "react-hook-form";
 import {
   Form,
   FormControl,
@@ -30,10 +30,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getVietnameseTableStatus } from "@/lib/utils";
+import { getVietnameseTableStatus, handleErrorApi } from "@/lib/utils";
+import { useAddTable } from "@/hooks/table-hook";
+import { toast } from "react-toastify";
 
 export default function AddTable() {
   const [open, setOpen] = useState(false);
+  const { addTable } = useAddTable();
   const form = useForm<CreateTableBodyType>({
     resolver: zodResolver(CreateTableBody),
     defaultValues: {
@@ -42,6 +45,26 @@ export default function AddTable() {
       status: TableStatus.Hidden,
     },
   });
+
+  const reset = () => {
+    form.reset();
+  };
+
+  const onSubmit: SubmitHandler<CreateTableBodyType> = async (
+    data: CreateTableBodyType
+  ) => {
+    try {
+      const response = await addTable(data);
+      toast.success(response.message);
+      reset();
+      setOpen(false);
+    } catch (error) {
+      handleErrorApi({
+        error,
+        setError: form.setError,
+      });
+    }
+  };
   return (
     <Dialog onOpenChange={setOpen} open={open}>
       <DialogTrigger asChild>
@@ -64,6 +87,7 @@ export default function AddTable() {
             noValidate
             className="grid auto-rows-max items-start gap-4 md:gap-8"
             id="add-table-form"
+            onSubmit={form.handleSubmit(onSubmit)}
           >
             <div className="grid gap-4 py-4">
               <FormField

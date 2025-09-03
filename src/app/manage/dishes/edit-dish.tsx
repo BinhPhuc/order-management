@@ -12,8 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Upload } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { SubmitHandler, useForm } from "react-hook-form";
 import {
   Form,
   FormControl,
@@ -34,6 +34,9 @@ import {
 import { DishStatus, DishStatusValues } from "@/constants/type";
 import { Textarea } from "@/components/ui/textarea";
 import { UpdateDishBody, UpdateDishBodyType } from "@/schema/dish.schema";
+import { useGetDishById, useUpdateDish } from "@/hooks/dish-hook";
+import { useUploadAvatar } from "@/hooks/media-hook";
+import { toast } from "react-toastify";
 
 export default function EditDish({
   id,
@@ -44,6 +47,9 @@ export default function EditDish({
   setId: (value: number | undefined) => void;
   onSubmitSuccess?: () => void;
 }) {
+  const { updateDish } = useUpdateDish();
+  const { uploadAvatar } = useUploadAvatar();
+  const { data: dish } = useGetDishById(id);
   const [file, setFile] = useState<File | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const form = useForm<UpdateDishBodyType>({
@@ -64,12 +70,51 @@ export default function EditDish({
     }
     return image;
   }, [file, image]);
+
+  useEffect(() => {
+    if (dish) {
+      form.reset({
+        name: dish.name,
+        description: dish.description,
+        price: dish.price,
+        image: dish.image ?? undefined,
+        status: dish.status,
+      });
+    }
+  }, [dish, form]);
+
+  const reset = () => {
+    form.reset();
+    setFile(null);
+    setId(undefined);
+  };
+
+  const onSubmit = async (data: UpdateDishBodyType) => {
+    try {
+      let body = data;
+      if (file) {
+        const formData = new FormData();
+        formData.append("file", file);
+        const imageUrl = await uploadAvatar(formData);
+        body = { ...body, image: imageUrl };
+      }
+      const response = await updateDish({ id: id as number, body });
+      toast.success(response.message);
+      reset();
+    } catch (error) {
+      handleErrorApi({
+        error,
+        setError: form.setError,
+      });
+    }
+  };
+
   return (
     <Dialog
       open={Boolean(id)}
       onOpenChange={(value) => {
         if (!value) {
-          setId(undefined);
+          reset();
         }
       }}
     >
@@ -85,6 +130,7 @@ export default function EditDish({
             noValidate
             className="grid auto-rows-max items-start gap-4 md:gap-8"
             id="edit-dish-form"
+            onSubmit={form.handleSubmit(onSubmit)}
           >
             <div className="grid gap-4 py-4">
               <FormField

@@ -105,7 +105,7 @@ export const useFetchAccountById = (id: number | undefined) => {
   const { data, isPending: loading } = useQuery({
     queryKey: ["account", id],
     queryFn: async () => {
-      const response = await userApiRequest.getEmployee(id);
+      const response = await userApiRequest.getEmployee(id as number);
       return response.payload.data;
     },
     enabled: id !== undefined,

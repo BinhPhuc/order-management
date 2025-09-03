@@ -7,7 +7,7 @@ export const useGetDishList = () => {
     queryKey: ["dishList"],
     queryFn: async () => {
       const response = await dishApiRequest.getDishList();
-      return response.payload;
+      return response.payload.data;
     },
   });
   return { data, loading };
@@ -32,13 +32,14 @@ export const useAddDish = () => {
   return { data, loading, addDish };
 };
 
-export const useGetDishById = (id: number) => {
+export const useGetDishById = (id: number | undefined) => {
   const { data, isPending: loading } = useQuery({
     queryKey: ["dish", id],
     queryFn: async () => {
-      const response = await dishApiRequest.getDishById(id);
-      return response.payload;
+      const response = await dishApiRequest.getDishById(id as number);
+      return response.payload.data;
     },
+    enabled: id !== undefined,
   });
   return { data, loading };
 };

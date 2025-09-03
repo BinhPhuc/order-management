@@ -25,7 +25,6 @@ import { useFetchAccountById, useUpdateEmployee } from "@/hooks/user-hook";
 import { useUploadAvatar } from "@/hooks/media-hook";
 import { toast } from "react-toastify";
 import { handleErrorApi } from "@/lib/utils";
-import { number } from "zod";
 
 export default function EditEmployee({
   id,
@@ -36,7 +35,7 @@ export default function EditEmployee({
   setId: (value: number | undefined) => void;
   onSubmitSuccess?: () => void;
 }) {
-  const { data, loading, updateEmployee } = useUpdateEmployee();
+  const { updateEmployee } = useUpdateEmployee();
   const { uploadAvatar } = useUploadAvatar();
   const { data: account } = useFetchAccountById(id);
   const [file, setFile] = useState<File | null>(null);

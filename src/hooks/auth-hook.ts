@@ -4,7 +4,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useLogin = () => {
   const queryClient = useQueryClient();
-  const { data, isPending, mutateAsync } = useMutation({
+  const {
+    data,
+    isPending: loading,
+    mutateAsync: login,
+  } = useMutation({
     mutationKey: ["login"],
     mutationFn: async (body: LoginBodyType) => {
       const response = await authApiRequest.login(body);
@@ -20,16 +24,20 @@ export const useLogin = () => {
       });
     },
   });
-  return { data, isPending, login: mutateAsync };
+  return { data, loading, login };
 };
 
 export const useLogout = () => {
-  const { data, isPending, mutateAsync } = useMutation({
+  const {
+    data,
+    isPending: loading,
+    mutateAsync: logout,
+  } = useMutation({
     mutationKey: ["logout"],
     mutationFn: async () => {
       const response = await authApiRequest.logout();
       return response;
     },
   });
-  return { data, isPending, logout: mutateAsync };
+  return { data, loading, logout };
 };

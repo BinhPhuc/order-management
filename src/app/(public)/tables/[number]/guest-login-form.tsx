@@ -7,16 +7,45 @@ import { useForm } from "react-hook-form";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { GuestLoginBody, GuestLoginBodyType } from "@/schema/guest.schema";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import { useAppContext } from "@/components/app-provider";
+import { useLogin } from "@/hooks/guest-hook";
+import { handleErrorApi } from "@/lib/utils";
 
 export default function GuestLoginForm() {
+  const { setRole } = useAppContext();
+  const { loading, login } = useLogin();
+  const searchParams = useSearchParams();
+  const params = useParams();
+  const token = searchParams.get("token");
+  const tableNumber = Number(params.number);
+  const router = useRouter();
   const form = useForm<GuestLoginBodyType>({
     resolver: zodResolver(GuestLoginBody),
     defaultValues: {
       name: "",
-      token: "",
-      tableNumber: 1,
+      token: token || "",
+      tableNumber,
     },
   });
+
+  useEffect(() => {
+    if (!token) {
+      router.push("/");
+    }
+  }, [token, router]);
+
+  const onSubmit = async (data: GuestLoginBodyType) => {
+    if (loading) return;
+    try {
+      const response = await login(data);
+      setRole(response.payload.data.guest.role);
+      router.push("/guest/menu");
+    } catch (error) {
+      handleErrorApi({ error });
+    }
+  };
 
   return (
     <Card className="mx-auto max-w-sm">
@@ -28,6 +57,7 @@ export default function GuestLoginForm() {
           <form
             className="space-y-2 max-w-[600px] flex-shrink-0 w-full"
             noValidate
+            onSubmit={form.handleSubmit(onSubmit)}
           >
             <div className="grid gap-4">
               <FormField

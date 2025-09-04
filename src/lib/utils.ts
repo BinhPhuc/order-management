@@ -5,6 +5,8 @@ import { clsx, type ClassValue } from "clsx";
 import { UseFormSetError } from "react-hook-form";
 import { toast } from "react-toastify";
 import { twMerge } from "tailwind-merge";
+import jwt from "jsonwebtoken";
+import { TokenPayload } from "../../types/jwt.types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -83,7 +85,16 @@ export const getTableLink = ({
   token: string;
   tableNumber: number;
 }) => {
-  return (
-    env.NEXT_PUBLIC_URL + "/tables/" + tableNumber + "?token=" + token
-  );
+  return env.NEXT_PUBLIC_URL + "/tables/" + tableNumber + "?token=" + token;
+};
+
+export const removeTokensFromLocalStorage = () => {
+  if (isBrowser) {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+  }
+};
+
+export const decodeToken = (token: string) => {
+  return jwt.decode(token) as TokenPayload;
 };

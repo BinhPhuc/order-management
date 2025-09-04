@@ -149,7 +149,7 @@ const request = async <Response>(
   // Đảm bảo logic dưới đây chỉ chạy ở phía client (browser)
   if (isClient) {
     const normalizeUrl = normalizePath(url);
-    if (normalizeUrl === "api/auth/login") {
+    if (["api/auth/login", "api/guest/auth/login"].includes(normalizeUrl)) {
       if (payload.status === 500) {
         throw new EntityError({
           status: ENTITY_ERROR_STATUS,
@@ -162,17 +162,19 @@ const request = async <Response>(
       const { accessToken, refreshToken } = (payload as LoginResType).data;
       localStorage.setItem("accessToken", accessToken);
       localStorage.setItem("refreshToken", refreshToken);
-      
+
       // Import needs to be here to avoid SSR issues
-      import('@/lib/auth-store').then(({ useAuthStore }) => {
+      import("@/lib/auth-store").then(({ useAuthStore }) => {
         useAuthStore.getState().setAuthenticated(true);
       });
-    } else if ("api/auth/logout" === normalizeUrl) {
+    } else if (
+      ["api/auth/logout", "api/guest/auth/logout"].includes(normalizeUrl)
+    ) {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
-      
+
       // Import needs to be here to avoid SSR issues
-      import('@/lib/auth-store').then(({ useAuthStore }) => {
+      import("@/lib/auth-store").then(({ useAuthStore }) => {
         useAuthStore.getState().setAuthenticated(false);
       });
     }

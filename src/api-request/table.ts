@@ -17,5 +17,5 @@ export const tableApiRequest = {
   updateTable: (id: number, data: UpdateTableBodyType) =>
     http.put<TableResType>(`/tables/${id}`, data),
 
-  deleteTable: (id: number) => http.delete(`/tables/${id}`),
+  deleteTable: (id: number) => http.delete<TableResType>(`/tables/${id}`),
 };

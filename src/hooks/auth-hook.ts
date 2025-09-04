@@ -1,12 +1,13 @@
 import { authApiRequest } from "@/api-request/auth";
+import { LoginBodyType } from "@/schema/auth.schema";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useLogin = () => {
   const queryClient = useQueryClient();
   const { data, isPending, mutateAsync } = useMutation({
     mutationKey: ["login"],
-    mutationFn: async (data: { email: string; password: string }) => {
-      const response = await authApiRequest.login(data);
+    mutationFn: async (body: LoginBodyType) => {
+      const response = await authApiRequest.login(body);
       if (response.status === 422) {
         throw new Error("Please check your email and password");
       }

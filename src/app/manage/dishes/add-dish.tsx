@@ -37,6 +37,7 @@ import { CreateDishBody, CreateDishBodyType } from "@/schema/dish.schema";
 import { useAddDish } from "@/hooks/dish-hook";
 import { useUploadAvatar } from "@/hooks/media-hook";
 import { toast } from "react-toastify";
+import { revalidateApiRequest } from "@/api-request/revalidate";
 
 export default function AddDish() {
   const [file, setFile] = useState<File | null>(null);
@@ -88,6 +89,7 @@ export default function AddDish() {
         body = { ...body, image: imageUrl };
       }
       const response = await addDish(body);
+      await revalidateApiRequest.revalidate("dishes");
       toast.success(response.message);
       reset();
       setOpen(false);

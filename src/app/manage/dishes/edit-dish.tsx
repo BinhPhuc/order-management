@@ -37,6 +37,7 @@ import { UpdateDishBody, UpdateDishBodyType } from "@/schema/dish.schema";
 import { useGetDishById, useUpdateDish } from "@/hooks/dish-hook";
 import { useUploadAvatar } from "@/hooks/media-hook";
 import { toast } from "react-toastify";
+import { revalidateApiRequest } from "@/api-request/revalidate";
 
 export default function EditDish({
   id,
@@ -99,6 +100,7 @@ export default function EditDish({
         body = { ...body, image: imageUrl };
       }
       const response = await updateDish({ id: id as number, body });
+      await revalidateApiRequest.revalidate("dishes");
       toast.success(response.message);
       reset();
     } catch (error) {

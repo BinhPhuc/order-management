@@ -7,7 +7,8 @@ import {
 } from "@/schema/dish.schema";
 
 export const dishApiRequest = {
-  getDishList: () => http.get<DishListResType>("/dishes"),
+  getDishList: () =>
+    http.get<DishListResType>("/dishes", { next: { tags: ["dishes"] } }),
 
   addDish: (data: CreateDishBodyType) =>
     http.post<DishResType>("/dishes", data),

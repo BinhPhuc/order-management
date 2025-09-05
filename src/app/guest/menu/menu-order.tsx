@@ -1,15 +1,49 @@
 "use client";
 import Quantity from "@/app/guest/menu/quantity";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useGetDishList } from "@/hooks/dish-hook";
 import { formatCurrency } from "@/lib/utils";
-import { Minus, Plus } from "lucide-react";
+import { GuestCreateOrdersBodyType } from "@/schema/guest.schema";
 import Image from "next/image";
-import React from "react";
+import React, { useMemo, useState } from "react";
 
 export default function MenuOrder() {
   const { data: dishes } = useGetDishList();
+  const [orders, setOrders] = useState<GuestCreateOrdersBodyType>([]);
+
+  const orderPrices = useMemo(() => {
+    return orders.reduce((acc, order) => {
+      const dish = dishes?.find((dish) => dish.id === order.dishId);
+      if (dish) {
+        return acc + dish.price * order.quantity;
+      }
+      return acc;
+    }, 0);
+  }, [orders, dishes]);
+
+  const handleQuantityChange = (dishId: number, quantity: number) => {
+    setOrders((prevOrder) => {
+      if (quantity === 0) {
+        return prevOrder.filter((order) => order.dishId !== dishId);
+      }
+      const existingOrderIndex = prevOrder.findIndex(
+        (order) => order.dishId === dishId
+      );
+      if (existingOrderIndex !== -1) {
+        const updatedOrder = {
+          ...prevOrder[existingOrderIndex],
+          quantity,
+        };
+        return [
+          ...prevOrder.slice(0, existingOrderIndex),
+          updatedOrder,
+          ...prevOrder.slice(existingOrderIndex + 1),
+        ];
+      }
+      return [...prevOrder, { dishId, quantity }];
+    });
+  };
+  console.log(orders);
   return (
     <div>
       {dishes.map((dish) => (
@@ -32,14 +66,21 @@ export default function MenuOrder() {
             </p>
           </div>
           <div className="flex-shrink-0 ml-auto flex justify-center items-center">
-            <Quantity />
+            <Quantity
+              handleQuantityChange={(value) =>
+                handleQuantityChange(dish.id, value)
+              }
+              value={
+                orders.find((order) => order.dishId === dish.id)?.quantity || 0
+              }
+            />
           </div>
         </div>
       ))}
       <div className="sticky bottom-0">
         <Button className="w-full justify-between">
-          <span>Giỏ hàng · 2 món</span>
-          <span>100,000 đ</span>
+          <span>Giỏ hàng · {orders.length} món</span>
+          <span>{formatCurrency(orderPrices)}</span>
         </Button>
       </div>
     </div>

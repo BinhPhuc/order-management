@@ -3,10 +3,10 @@ import { Input } from "@/components/ui/input";
 import { Minus, Plus } from "lucide-react";
 
 export default function Quantity({
-  onChange,
+  handleQuantityChange,
   value,
 }: {
-  onChange: (value: number) => void;
+  handleQuantityChange: (value: number) => void;
   value: number;
 }) {
   return (
@@ -14,7 +14,7 @@ export default function Quantity({
       <Button
         className="h-6 w-6 p-0"
         disabled={value === 0}
-        onClick={() => onChange(value - 1)}
+        onClick={() => handleQuantityChange(value - 1)}
       >
         <Minus className="w-3 h-3" />
       </Button>
@@ -30,10 +30,13 @@ export default function Quantity({
           if (isNaN(numberValue)) {
             return;
           }
-          onChange(numberValue);
+          handleQuantityChange(numberValue);
         }}
       />
-      <Button className="h-6 w-6 p-0" onClick={() => onChange(value + 1)}>
+      <Button
+        className="h-6 w-6 p-0"
+        onClick={() => handleQuantityChange(value + 1)}
+      >
         <Plus className="w-3 h-3" />
       </Button>
     </div>

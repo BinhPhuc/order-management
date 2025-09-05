@@ -36,5 +36,5 @@ export const guestApiRequest = {
   createOrder: (body: GuestCreateOrdersBodyType) =>
     http.post<GuestCreateOrdersResType>("/guest/orders", body),
 
-  getOrderList: () => http.get<GuestGetOrdersResType[]>("/guest/orders"),
+  getOrderList: () => http.get<GuestGetOrdersResType>("/guest/orders"),
 };

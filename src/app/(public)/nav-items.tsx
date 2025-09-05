@@ -25,7 +25,8 @@ const menuItems: {
   },
   {
     title: "Đơn hàng",
-    href: "/orders",
+    href: "/guest/orders",
+    role: [Role.Guest],
   },
   {
     title: "Đăng nhập",

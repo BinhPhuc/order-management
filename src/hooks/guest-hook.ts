@@ -38,12 +38,12 @@ export const useLogout = () => {
   return { data, loading, logout };
 };
 
-export const useGetOrderList = () => {
+export const useGuestGetOrderList = () => {
   const { data, isPending: loading } = useQuery({
     queryKey: ["guestOrderList"],
     queryFn: async () => {
       const response = await guestApiRequest.getOrderList();
-      return response.payload;
+      return response.payload.data;
     },
   });
   return { data: data ?? [], loading };

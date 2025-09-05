@@ -19,7 +19,7 @@ export const useAppContext = () => {
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      refetchOnMount: false,
+      // refetchOnMount: false,
       refetchOnWindowFocus: false,
     },
   },

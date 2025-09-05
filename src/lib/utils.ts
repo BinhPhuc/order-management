@@ -1,4 +1,4 @@
-import { DishStatus, TableStatus } from "@/constants/type";
+import { DishStatus, OrderStatus, TableStatus } from "@/constants/type";
 import env from "@/data/env/client";
 import { EntityError } from "@/lib/http";
 import { clsx, type ClassValue } from "clsx";
@@ -97,4 +97,21 @@ export const removeTokensFromLocalStorage = () => {
 
 export const decodeToken = (token: string) => {
   return jwt.decode(token) as TokenPayload;
+};
+
+export const getVietnameseOrderStatus = (
+  status: (typeof OrderStatus)[keyof typeof OrderStatus]
+) => {
+  switch (status) {
+    case OrderStatus.Delivered:
+      return "Đã phục vụ";
+    case OrderStatus.Paid:
+      return "Đã thanh toán";
+    case OrderStatus.Pending:
+      return "Chờ xử lý";
+    case OrderStatus.Processing:
+      return "Đang nấu";
+    default:
+      return "Từ chối";
+  }
 };

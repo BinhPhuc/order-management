@@ -2,16 +2,45 @@
 import { Badge } from "@/components/ui/badge";
 import { useGuestGetOrderList } from "@/hooks/guest-hook";
 import { formatCurrency, getVietnameseOrderStatus } from "@/lib/utils";
+import { UpdateOrderResType } from "@/schema/order.schema";
+import { socket } from "@/socket";
 import Image from "next/image";
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 export default function OrderCart() {
-  const { data: orders } = useGuestGetOrderList();
+  const { data: orders, refetch } = useGuestGetOrderList();
+  const [isConnected, setIsConnected] = useState(false);
+  const [transport, setTransport] = useState("N/A");
+
   const orderPrices = useMemo(() => {
     return orders.reduce((acc, order) => {
       return acc + order.dishSnapshot.price * order.quantity;
     }, 0);
   }, [orders]);
+
+  useEffect(() => {
+    if (socket.connected) {
+      onConnect();
+    }
+
+    function onConnect() {}
+
+    function onDisconnect() {}
+
+    function onUpdateOrder(data: UpdateOrderResType["data"]) {
+      refetch();
+    }
+
+    socket.on("update-order", onUpdateOrder);
+    socket.on("connect", onConnect);
+    socket.on("disconnect", onDisconnect);
+
+    return () => {
+      socket.off("connect", onConnect);
+      socket.off("disconnect", onDisconnect);
+    };
+  }, []);
+
   return (
     <>
       {orders.map((order, index) => (

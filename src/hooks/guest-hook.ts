@@ -39,14 +39,18 @@ export const useLogout = () => {
 };
 
 export const useGuestGetOrderList = () => {
-  const { data, isPending: loading } = useQuery({
+  const {
+    data,
+    isPending: loading,
+    refetch,
+  } = useQuery({
     queryKey: ["guestOrderList"],
     queryFn: async () => {
       const response = await guestApiRequest.getOrderList();
       return response.payload.data;
     },
   });
-  return { data: data ?? [], loading };
+  return { data: data ?? [], loading, refetch };
 };
 
 export const useGuestCreateOrder = () => {

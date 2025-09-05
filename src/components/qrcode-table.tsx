@@ -24,7 +24,6 @@ export default function QRCodeTable({
     });
     QRCode.toCanvas(canvas, qrText, function (error) {
       if (error) console.error(error);
-      console.log("success!");
     });
   }, [number, token]);
   return <canvas ref={canvasRef}></canvas>;

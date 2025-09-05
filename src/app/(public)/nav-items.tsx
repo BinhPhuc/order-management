@@ -4,11 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/lib/auth-store";
 import { useEffect } from "react";
+import { Role } from "@/constants/type";
+import { RoleType } from "../../../types/jwt.types";
+import { useAppContext } from "@/components/app-provider";
 
-const menuItems = [
+const menuItems: {
+  title: string;
+  href: string;
+  role?: RoleType[];
+  hideWhenLogin?: boolean;
+}[] = [
   {
-    title: "Món ăn",
-    href: "/menu",
+    title: "Trang chủ",
+    href: "/",
+  },
+  {
+    title: "Menu",
+    href: "/guest/menu",
+    role: [Role.Guest],
   },
   {
     title: "Đơn hàng",
@@ -17,35 +30,37 @@ const menuItems = [
   {
     title: "Đăng nhập",
     href: "/login",
-    authRequired: false,
+    hideWhenLogin: true,
   },
   {
     title: "Quản lý",
     href: "/manage/dashboard",
-    authRequired: true,
+    role: [Role.Owner, Role.Employee],
   },
 ];
 
 export default function NavItems({ className }: { className?: string }) {
-  const { isAuthenticated, checkAuthStatus } = useAuthStore();
-  const pathname = usePathname();
-  
-  useEffect(() => {
-    checkAuthStatus();
-  }, [checkAuthStatus, pathname]);
+  // const { isAuthenticated, checkAuthStatus } = useAuthStore();
+  // const pathname = usePathname();
+
+  // useEffect(() => {
+  //   checkAuthStatus();
+  // }, [checkAuthStatus, pathname]);
+  const { role } = useAppContext();
 
   return menuItems.map((item) => {
-    if (
-      (item.authRequired === true && !isAuthenticated) ||
-      (item.authRequired === false && isAuthenticated)
-    ) {
-      return null;
+    const isAuth = item.role && role && item.role.includes(role);
+    const canShow =
+      (item.role === undefined && !item.hideWhenLogin) ||
+      (item.hideWhenLogin && !role);
+    if (isAuth || canShow) {
+      return (
+        <Link href={item.href} key={item.href} className={className}>
+          {item.title}
+        </Link>
+      );
     }
 
-    return (
-      <Link href={item.href} key={item.href} className={className}>
-        {item.title}
-      </Link>
-    );
+    return null;
   });
 }

@@ -41,8 +41,7 @@ export async function POST(request: NextRequest) {
     const cookieStore = await cookies();
     const accessExpTime = jwt.decode(accessToken) as { exp: number };
     const refreshExpTime = jwt.decode(refreshToken) as { exp: number };
-    console.log("accessExpTime", accessExpTime);
-
+    
     cookieStore.set("accessToken", accessToken, {
       httpOnly: true,
       secure: true,

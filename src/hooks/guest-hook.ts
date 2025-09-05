@@ -1,9 +1,11 @@
 import { guestApiRequest } from "@/api-request/guest";
-import { GuestLoginBodyType } from "@/schema/guest.schema";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  GuestCreateOrdersBodyType,
+  GuestLoginBodyType,
+} from "@/schema/guest.schema";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useLogin = () => {
-  const queryClient = useQueryClient();
   const {
     data,
     isPending: loading,
@@ -16,12 +18,6 @@ export const useLogin = () => {
         throw new Error("Please check your email and password");
       }
       return response;
-    },
-    onSuccess: () => {
-      queryClient.refetchQueries({
-        queryKey: ["profile"],
-        exact: true,
-      });
     },
   });
   return { data, loading, login };
@@ -40,4 +36,37 @@ export const useLogout = () => {
     },
   });
   return { data, loading, logout };
+};
+
+export const useGetOrderList = () => {
+  const { data, isPending: loading } = useQuery({
+    queryKey: ["guestOrderList"],
+    queryFn: async () => {
+      const response = await guestApiRequest.getOrderList();
+      return response.payload;
+    },
+  });
+  return { data: data ?? [], loading };
+};
+
+export const useGuestCreateOrder = () => {
+  const queryClient = useQueryClient();
+  const {
+    data,
+    isPending: loading,
+    mutateAsync: createOrder,
+  } = useMutation({
+    mutationKey: ["guestCreateOrder"],
+    mutationFn: async (body: GuestCreateOrdersBodyType) => {
+      const response = await guestApiRequest.createOrder(body);
+      return response.payload;
+    },
+    onSuccess: () => {
+      queryClient.refetchQueries({
+        queryKey: ["guestOrderList"],
+        exact: true,
+      });
+    },
+  });
+  return { data, loading, createOrder };
 };

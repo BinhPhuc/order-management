@@ -10,7 +10,7 @@ export const useGetDishList = () => {
       return response.payload.data;
     },
   });
-  return { data, loading };
+  return { data: data ?? [], loading };
 };
 
 export const useAddDish = () => {

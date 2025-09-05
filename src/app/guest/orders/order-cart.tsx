@@ -6,6 +6,7 @@ import { UpdateOrderResType } from "@/schema/order.schema";
 import { socket } from "@/socket";
 import Image from "next/image";
 import React, { useEffect, useMemo, useState } from "react";
+import { toast } from "react-toastify";
 
 export default function OrderCart() {
   const { data: orders, refetch } = useGuestGetOrderList();
@@ -29,6 +30,7 @@ export default function OrderCart() {
 
     function onUpdateOrder(data: UpdateOrderResType["data"]) {
       refetch();
+      toast.info(`Đơn hàng #${data.id} đã được cập nhật!`);
     }
 
     socket.on("update-order", onUpdateOrder);

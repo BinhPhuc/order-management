@@ -1,4 +1,5 @@
 import { orderApiRequest } from "@/api-request/order";
+import { GetOrdersQueryParamsType } from "@/schema/order.schema";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useUpdateOrder = () => {
@@ -9,7 +10,7 @@ export const useUpdateOrder = () => {
     mutateAsync: updateOrder,
   } = useMutation({
     mutationKey: ["updateOrder"],
-    mutationFn: async ({ orderId, body }: { orderId: string; body: any }) => {
+    mutationFn: async ({ orderId, body }: { orderId: number; body: any }) => {
       const response = await orderApiRequest.updateOrder(orderId, body);
       return response.payload;
     },
@@ -23,13 +24,25 @@ export const useUpdateOrder = () => {
   return { data, loading, updateOrder };
 };
 
-export const useGetOrderList = () => {
+export const useGetOrderList = (queryParams: GetOrdersQueryParamsType) => {
   const { data, isPending: loading } = useQuery({
-    queryKey: ["orderList"],
+    queryKey: ["orderList", queryParams],
     queryFn: async () => {
-      const response = await orderApiRequest.getOrderList();
-      return response.payload;
+      const response = await orderApiRequest.getOrderList(queryParams);
+      return response.payload.data;
     },
   });
   return { data: data ?? [], loading };
+};
+
+export const useGetOrderDetail = (orderId: number) => {
+  const { data, isPending: loading } = useQuery({
+    queryKey: ["orderDetail", orderId],
+    queryFn: async () => {
+      const response = await orderApiRequest.getOrderDetail(orderId);
+      return response.payload.data;
+    },
+    enabled: !!orderId,
+  });
+  return { data: data ?? {}, loading };
 };

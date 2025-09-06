@@ -13,7 +13,7 @@ export const useGetTableList = () => {
       return response.payload.data;
     },
   });
-  return { data, loading };
+  return { data: data ?? [], loading };
 };
 
 export const useAddTable = () => {

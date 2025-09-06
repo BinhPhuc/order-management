@@ -11,24 +11,21 @@ import { PlusCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  GuestLoginBody,
-  GuestLoginBodyType,
-} from "@/schemaValidations/guest.schema";
+import { GuestLoginBody, GuestLoginBodyType } from "@/schema/guest.schema";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { TablesDialog } from "@/app/manage/orders/tables-dialog";
-import { GetListGuestsResType } from "@/schemaValidations/account.schema";
+import { GetListGuestsResType } from "@/schema/account.schema";
 import { Switch } from "@/components/ui/switch";
 import GuestsDialog from "@/app/manage/orders/guests-dialog";
-import { CreateOrdersBodyType } from "@/schemaValidations/order.schema";
+import { CreateOrdersBodyType } from "@/schema/order.schema";
 import Quantity from "@/app/guest/menu/quantity";
 import Image from "next/image";
 import { cn, formatCurrency } from "@/lib/utils";
 import { DishStatus } from "@/constants/type";
-import { DishListResType } from "@/schemaValidations/dish.schema";
+import { DishListResType } from "@/schema/dish.schema";
 
 export default function AddOrder() {
   const [open, setOpen] = useState(false);

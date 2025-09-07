@@ -4,10 +4,28 @@ import { RevenueLineChart } from "@/app/manage/dashboard/revenue-line-chart";
 import { DishBarChart } from "@/app/manage/dashboard/dish-bar-chart";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { endOfDay, format, startOfDay } from "date-fns";
+import { useState } from "react";
+import { useDashboardIndicator } from "@/hooks/indicator-hook";
+import { formatCurrency } from "@/lib/utils";
 
+const initFromDate = startOfDay(new Date());
+const initToDate = endOfDay(new Date());
 export default function DashboardMain() {
-  const resetDateFilter = () => {};
-
+  const [fromDate, setFromDate] = useState(initFromDate);
+  const [toDate, setToDate] = useState(initToDate);
+  const resetDateFilter = () => {
+    setFromDate(initFromDate);
+    setToDate(initToDate);
+  };
+  const { data: dashboardIndicator, loading } = useDashboardIndicator({
+    fromDate,
+    toDate,
+  });
+  const revenue = dashboardIndicator?.revenue ?? 0;
+  const guestCount = dashboardIndicator?.guestCount ?? 0;
+  const orderCount = dashboardIndicator?.orderCount ?? 0;
+  const servingTableCount = dashboardIndicator?.servingTableCount ?? 0;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
@@ -17,11 +35,18 @@ export default function DashboardMain() {
             type="datetime-local"
             placeholder="Từ ngày"
             className="text-sm"
+            value={format(fromDate, "yyyy-MM-dd HH:mm").replace(" ", "T")}
+            onChange={(event) => setFromDate(new Date(event.target.value))}
           />
         </div>
         <div className="flex items-center">
           <span className="mr-2">Đến</span>
-          <Input type="datetime-local" placeholder="Đến ngày" />
+          <Input
+            type="datetime-local"
+            placeholder="Đến ngày"
+            value={format(toDate, "yyyy-MM-dd HH:mm").replace(" ", "T")}
+            onChange={(event) => setToDate(new Date(event.target.value))}
+          />
         </div>
         <Button className="" variant={"outline"} onClick={resetDateFilter}>
           Reset
@@ -47,7 +72,7 @@ export default function DashboardMain() {
             </svg>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">{formatCurrency(revenue)}</div>
           </CardContent>
         </Card>
         <Card>
@@ -69,7 +94,7 @@ export default function DashboardMain() {
             </svg>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">{guestCount}</div>
             <p className="text-xs text-muted-foreground">Gọi món</p>
           </CardContent>
         </Card>
@@ -91,7 +116,7 @@ export default function DashboardMain() {
             </svg>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">{orderCount}</div>
             <p className="text-xs text-muted-foreground">Đã thanh toán</p>
           </CardContent>
         </Card>
@@ -114,7 +139,7 @@ export default function DashboardMain() {
             </svg>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">{servingTableCount}</div>
           </CardContent>
         </Card>
       </div>
